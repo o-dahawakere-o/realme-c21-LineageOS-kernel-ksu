@@ -10,6 +10,8 @@
 # Normal rules (sorted alphabetically)
 #
 .*
+!.github/
+!.github/**
 *.a
 *.asn1.[ch]
 *.bin
@@ -22,6 +24,7 @@
 *.gcno
 *.gz
 *.i
+!drivers/input/touchscreen/oppo_touchscreen/**/*.i
 *.ko
 *.lex.c
 *.ll
