@@ -1,6 +1,6 @@
 
 > **Note:** This is **not** the official stock kernel source for the **Realme C21**. It is a full port based on the Motorola MT6765 kernel source from LineageOS:  
-> [LineageOS/android_kernel_motorola_mt6765](https://github.com/LineageOS/android_kernel_motorola_mt6765)
+(https://github.com/LineageOS/android_kernel_motorola_mt6765)
 
 ### Status & Stability
 * All required drivers, display panels, and device-specific configurations have been successfully ported and tested.
