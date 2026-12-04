@@ -1,0 +1,56 @@
+ifeq ($(CONFIG_OPPO_ARCH_FILE),y)
+#
+# Copyright (C) 2016 MediaTek Inc.
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 2 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See http://www.gnu.org/licenses/gpl-2.0.html for more details.
+#
+
+MTK_PLATFORM := $(subst ",,$(CONFIG_MTK_PLATFORM))
+
+ccflags-y +=	\
+	-I$(CPUFREQ_ROOT_DIR)/inc	\
+	-I$(CPUFREQ_ROOT_DIR)/src/mach/$(MTK_PLATFORM)	\
+	-I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(MTK_PLATFORM)/include	\
+	-I$(srctree)/drivers/misc/mediatek/base/power/include	\
+	-I$(srctree)/drivers/misc/mediatek/base/power/eem_v2/$(MTK_PLATFORM)/inc	\
+	-I$(srctree)/drivers/misc/mediatek/freqhopping	\
+	-I$(srctree)/drivers/misc/mediatek/freqhopping/$(MTK_PLATFORM)
+
+
+obj-y += mtk_cpufreq_platform.o
+else
+#
+# Copyright (C) 2016 MediaTek Inc.
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 2 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See http://www.gnu.org/licenses/gpl-2.0.html for more details.
+#
+
+MTK_PLATFORM := $(subst ",,$(CONFIG_MTK_PLATFORM))
+
+ccflags-y +=	\
+	-I$(CPUFREQ_ROOT_DIR)/inc	\
+	-I$(CPUFREQ_ROOT_DIR)/src/mach/$(MTK_PLATFORM)	\
+	-I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(MTK_PLATFORM)/include	\
+	-I$(srctree)/drivers/misc/mediatek/base/power/include	\
+	-I$(srctree)/drivers/misc/mediatek/base/power/eem_v2/$(MTK_PLATFORM)/inc	\
+	-I$(srctree)/drivers/misc/mediatek/freqhopping	\
+	-I$(srctree)/drivers/misc/mediatek/freqhopping/$(MTK_PLATFORM)
+
+ccflags-y += -DUSE_SSPM_VER_V1
+
+obj-y += mtk_cpufreq_platform.o
+endif
