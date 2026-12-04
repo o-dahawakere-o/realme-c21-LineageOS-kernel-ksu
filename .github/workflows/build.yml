@@ -1,0 +1,109 @@
+name: Build Realme C21 Kernel (MT6765)
+
+on:
+  push:
+    branches:
+      - realme-c21
+  pull_request:
+    branches:
+      - realme-c21
+  workflow_dispatch:
+    inputs:
+      defconfig:
+        description: "Kernel defconfig name"
+        required: false
+        default: "realme_c21_defconfig"
+
+jobs:
+  build:
+    name: Build arm64 Kernel (LLVM/Clang + LLD)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies and LLVM 19 toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc \
+            binutils-aarch64-linux-gnu \
+            bison \
+            build-essential \
+            cpio \
+            device-tree-compiler \
+            flex \
+            gcc-aarch64-linux-gnu \
+            git \
+            kmod \
+            libelf-dev \
+            libncurses-dev \
+            libssl-dev \
+            lz4 \
+            perl \
+            python3 \
+            rsync \
+            tar \
+            unzip \
+            xz-utils \
+            zip
+
+          if apt-cache show clang-19 2>/dev/null | grep -q '^Package: clang-19'; then
+            sudo apt-get install -y --no-install-recommends clang-19 lld-19 llvm-19
+            echo "/usr/lib/llvm-19/bin" >> "$GITHUB_PATH"
+          else
+            sudo apt-get install -y --no-install-recommends clang lld llvm
+          fi
+
+      - name: Print toolchain versions
+        run: |
+          clang --version
+          ld.lld --version
+          aarch64-linux-gnu-as --version | head -n 1
+
+      - name: Build kernel out-of-tree
+        env:
+          DEFCONFIG: ${{ inputs.defconfig || 'realme_c21_defconfig' }}
+        run: |
+          set -euo pipefail
+          chmod +x build.sh
+          JOBS="$(nproc)" ./build.sh
+
+          echo "Checking source tree cleanliness..."
+          ART_CNT=$(find . -maxdepth 4 \( -name "*.o" -o -name "*.ko" -o -name "*.cmd" \) ! -path "./out/*" | wc -l)
+          echo "Source tree artifact count: ${ART_CNT}"
+          test "${ART_CNT}" -eq 0
+
+      - name: Stage build artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p dist/dts
+          cp -v out/arch/arm64/boot/Image.gz dist/
+          cp -v out/arch/arm64/boot/Image.gz-dtb dist/
+          cp -v out/arch/arm64/boot/dts/mediatek/*.dtb dist/dts/ 2>/dev/null || true
+          cp -v out/arch/arm64/boot/dts/mediatek/*.dtbo dist/dts/ 2>/dev/null || true
+          cp -v out/.config dist/kernel.config
+
+          {
+            echo "### Realme C21 Kernel Build Summary"
+            echo ""
+            echo "| File | Size | SHA256 |"
+            echo "| --- | --- | --- |"
+            for f in dist/Image.gz dist/Image.gz-dtb dist/dts/*.dtb dist/dts/*.dtbo; do
+              [ -f "$f" ] || continue
+              sz=$(stat -c%s "$f")
+              sha=$(sha256sum "$f" | awk '{print $1}')
+              echo "| \`${f#dist/}\` | ${sz} bytes | \`${sha}\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: realme-c21-kernel-${{ github.run_number }}
+          path: dist/
+          retention-days: 14
