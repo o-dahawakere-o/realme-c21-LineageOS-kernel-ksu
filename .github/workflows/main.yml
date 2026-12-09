@@ -68,12 +68,14 @@ jobs:
       - name: Integrate KernelSU v3.1.0
         run: |
           set -euo pipefail
-          chmod +x kernel/setup.sh
-          ./kernel/setup.sh v3.1.0
+          curl -LSs "https://raw.githubusercontent.com/tiann/KernelSU/v3.1.0/kernel/setup.sh" -o /tmp/ksu_setup.sh
+          sh /tmp/ksu_setup.sh v3.1.0
           echo "--- drivers/Makefile tail ---"
           tail -n 5 drivers/Makefile
           echo "--- drivers/Kconfig grep ---"
           grep -n kernelsu drivers/Kconfig || true
+          echo "--- kernelsu symlink ---"
+          ls -l drivers/kernelsu
           grep -q '^CONFIG_KSU=y' arch/arm64/configs/realme_c21_defconfig || echo 'CONFIG_KSU=y' >> arch/arm64/configs/realme_c21_defconfig
           grep -q '^CONFIG_OVERLAY_FS=y' arch/arm64/configs/realme_c21_defconfig || echo 'CONFIG_OVERLAY_FS=y' >> arch/arm64/configs/realme_c21_defconfig
           echo "--- defconfig tail ---"
