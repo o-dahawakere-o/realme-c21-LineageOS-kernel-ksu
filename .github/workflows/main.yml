@@ -171,14 +171,22 @@ jobs:
       - name: Compile KernelSU driver only (fast fail, keep-going)
         run: |
           set -euo pipefail
-          mkdir -p out
+          mkdir -p out/security/selinux
+          : > ksu_compile.log
           M=(make -C . O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- HOSTCFLAGS=-fcommon)
           "${M[@]}" realme_c21_defconfig >/dev/null
-          echo "--- generate security/selinux/flask.h ---"
-          "${M[@]}" security/selinux/flask.h 2>&1 | tail -n 8 || true
-          ls -l out/security/selinux/flask.h || true
+
+          echo "--- build selinux genheaders host tool ---" | tee -a ksu_compile.log
           set +e
-          "${M[@]}" -k -j"$(nproc)" drivers/kernelsu/ 2>&1 | tee ksu_compile.log
+          gcc -O2 -I include/uapi -I include -I security/selinux/include \
+              scripts/selinux/genheaders/genheaders.c -o /tmp/genheaders >>ksu_compile.log 2>&1
+          echo "--- generate flask.h / av_permissions.h ---" >>ksu_compile.log
+          /tmp/genheaders out/security/selinux/flask.h out/security/selinux/av_permissions.h >>ksu_compile.log 2>&1
+          ls -l out/security/selinux/flask.h out/security/selinux/av_permissions.h >>ksu_compile.log 2>&1
+          set -e
+
+          set +e
+          "${M[@]}" -k -j"$(nproc)" drivers/kernelsu/ 2>&1 | tee -a ksu_compile.log
           rc=${PIPESTATUS[0]}
           set -e
           echo "KSU-only compile rc=$rc  errors=$(grep -c 'error:' ksu_compile.log || true)"
