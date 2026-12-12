@@ -32,4 +32,4 @@ the problems which may result by upgrading your kernel.
 
 ---
 
-So, i realised getting ksu would be pretty hard and painful to use. Probably unsafe or unstable too.
+Yeah, i was wrong about it being "unsafe and painful to use". This boot image is compatible with android 11, and android 12 GSIs. I'm not taking any issues or showing how did i make it, sorry. Check "Releases".
